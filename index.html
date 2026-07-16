@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Detection System | YOLO-World 通用目标检测系统</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --surface-2: #1e2230;
+      --border: #2a2e3d;
+      --text: #e8eaf0;
+      --text-muted: #8b90a0;
+      --accent: #b794f6;
+      --accent-glow: rgba(183, 148, 246, 0.15);
+      --accent-2: #f6ad55;
+      --green: #4ade80;
+      --radius: 12px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    .hero { padding: 100px 0 80px; text-align: center; }
+    .hero-badge {
+      display: inline-block;
+      padding: 5px 14px;
+      background: var(--accent-glow);
+      border: 1px solid rgba(183, 148, 246, 0.3);
+      border-radius: 100px;
+      font-size: 13px;
+      color: var(--accent);
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #e8eaf0 0%, #b794f6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 18px;
+      color: var(--text-muted);
+      max-width: 620px;
+      margin: 0 auto 36px;
+    }
+    .hero-links { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 11px 24px;
+      border-radius: var(--radius);
+      font-size: 15px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #1a1a2e; }
+    .btn-primary:hover { background: #a783e8; transform: translateY(-1px); }
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+
+    section { padding: 64px 0; border-top: 1px solid var(--border); }
+    .section-title { font-size: 28px; font-weight: 600; margin-bottom: 12px; }
+    .section-desc { color: var(--text-muted); margin-bottom: 40px; font-size: 15px; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
+    }
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      transition: border-color 0.2s;
+    }
+    .feature-card:hover { border-color: var(--accent); }
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 16px;
+    }
+    .feature-card h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+    .feature-card p { font-size: 14px; color: var(--text-muted); }
+    .feature-tag {
+      display: inline-block;
+      margin-top: 10px;
+      padding: 3px 10px;
+      background: var(--surface-2);
+      border-radius: 6px;
+      font-size: 12px;
+      color: var(--accent);
+      font-family: "Consolas", monospace;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 20px;
+    }
+    .stat-card {
+      text-align: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px 20px;
+    }
+    .stat-number { font-size: 36px; font-weight: 700; color: var(--accent); margin-bottom: 6px; }
+    .stat-label { font-size: 14px; color: var(--text-muted); }
+
+    .tech-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .tech-tag {
+      padding: 8px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .tech-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Model table */
+    .model-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--surface);
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .model-table th, .model-table td {
+      padding: 14px 18px;
+      text-align: left;
+      font-size: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .model-table th {
+      background: var(--surface-2);
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .model-table tr:last-child td { border-bottom: none; }
+    .model-table td code {
+      background: var(--surface-2);
+      padding: 3px 8px;
+      border-radius: 4px;
+      font-size: 13px;
+      color: var(--accent);
+    }
+    .model-table .mode-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .mode-badge.cam { background: rgba(74, 222, 128, 0.15); color: var(--green); }
+    .mode-badge.img { background: rgba(183, 148, 246, 0.15); color: var(--accent); }
+    .mode-badge.vid { background: rgba(246, 173, 85, 0.15); color: var(--accent-2); }
+
+    /* Architecture */
+    .arch-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 32px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.8;
+      color: var(--text-muted);
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .arch-box .hl { color: var(--accent); }
+    .arch-box .hl2 { color: var(--green); }
+    .arch-box .hl3 { color: var(--accent-2); }
+
+    /* Steps */
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 24px;
+    }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #1a1a2e;
+      font-size: 15px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .step-item h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+    .step-item p { font-size: 14px; color: var(--text-muted); }
+
+    /* Quick start */
+    .code-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 28px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--text-muted);
+      overflow-x: auto;
+    }
+    .code-block .cmd { color: var(--green); }
+    .code-block .comment { color: #5a5e6e; }
+    .code-block .highlight { color: var(--accent); }
+
+    /* Project structure */
+    .structure {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.9;
+      color: var(--text-muted);
+    }
+    .structure .dir { color: var(--accent); }
+    .structure .file { color: var(--text); }
+    .structure .desc { color: #5a5e6e; }
+
+    footer {
+      padding: 40px 0;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    footer a { color: var(--accent); text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 34px; }
+      .hero p { font-size: 16px; }
+      .arch-box { font-size: 11px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <!-- Hero -->
+  <div class="hero">
+    <span class="hero-badge">YOLO-World - Open-Vocabulary Detection</span>
+    <h1>AI Detection System</h1>
+    <p>基于 YOLO-World 的通用目标检测系统，支持摄像头实时检测、图片识别和视频分析。采用双模型异步架构，兼顾速度与精度，覆盖 100+ 日常物体类别。</p>
+    <div class="hero-links">
+      <a href="https://github.com/ICAC-9527/ai-detection-system" class="btn btn-primary" target="_blank">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub 仓库
+      </a>
+      <a href="#quickstart" class="btn btn-secondary">快速开始</a>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <section>
+    <h2 class="section-title">系统概览</h2>
+    <p class="section-desc">核心能力一览</p>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-number">100+</div>
+        <div class="stat-label">检测类别</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">4</div>
+        <div class="stat-label">模型规格 (s/m/l/x)</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">3</div>
+        <div class="stat-label">检测模式</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number">2x</div>
+        <div class="stat-label">双线程异步架构</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features">
+    <h2 class="section-title">核心功能</h2>
+    <p class="section-desc">从摄像头实时检测到高清图片分析的全场景覆盖</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#128247;</div>
+        <h3>摄像头实时检测</h3>
+        <p>双模型异步架构：s 模型快速扫描大物体（每 2 帧），m 模型精细检测小物体（每 8 帧），画面流畅不卡顿。支持实时 FPS 显示与物体计数。</p>
+        <span class="feature-tag">yolov8s + yolov8m</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128444;</div>
+        <h3>图片目标识别</h3>
+        <p>超大图自动分块检测（Tiling），1280px 分块 + 35% 重叠率，低置信度阈值 0.10 配合 NMS 去重，不漏检。带进度条反馈。</p>
+        <span class="feature-tag">yolov8x + tiling</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#127910;</div>
+        <h3>视频目标检测</h3>
+        <p>异步检测线程，每 6 帧检测一次，主线程负责播放与写帧。输出带标注框的 MP4 视频到 results 目录。</p>
+        <span class="feature-tag">yolov8l + async</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#128465;</div>
+        <h3>拖拽式 GUI</h3>
+        <p>基于 tkinter + tkinterdnd2 的图形界面，直接拖入文件即可检测。支持 JPG/PNG/BMP/WEBP 图片和 MP4/AVI/MOV 视频格式。</p>
+        <span class="feature-tag">tkinterdnd2</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#127919;</div>
+        <h3>100+ 检测类别</h3>
+        <p>覆盖人物、交通工具、动物、家具、电子设备、厨房餐具、食物、运动器材、建筑、自然等十大类，100+ 细分类别，可自由定制。</p>
+        <span class="feature-tag">open-vocabulary</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#9889;</div>
+        <h3>GPU 加速</h3>
+        <p>自动检测 CUDA 环境，有 GPU 用 GPU，没有则回退 CPU。双线程并行推理，最大化利用硬件性能。</p>
+        <span class="feature-tag">CUDA / CPU</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Models -->
+  <section>
+    <h2 class="section-title">模型配置</h2>
+    <p class="section-desc">不同场景自动选用不同规格的 YOLO-World 模型</p>
+    <table class="model-table">
+      <thead>
+        <tr>
+          <th>模型文件</th>
+          <th>适用场景</th>
+          <th>参数规格</th>
+          <th>特点</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>yolov8s-worldv2.pt</code></td>
+          <td><span class="mode-badge cam">摄像头-快线程</span></td>
+          <td>Small (~26MB)</td>
+          <td>imgsz=640，每 2 帧检测，抓大物体</td>
+        </tr>
+        <tr>
+          <td><code>yolov8m-worldv2.pt</code></td>
+          <td><span class="mode-badge cam">摄像头-慢线程</span></td>
+          <td>Medium (~57MB)</td>
+          <td>imgsz=960，每 8 帧检测，抓小物体</td>
+        </tr>
+        <tr>
+          <td><code>yolov8l-worldv2.pt</code></td>
+          <td><span class="mode-badge vid">视频检测</span></td>
+          <td>Large (~94MB)</td>
+          <td>imgsz=640，每 6 帧检测，精度提升</td>
+        </tr>
+        <tr>
+          <td><code>yolov8x-worldv2.pt</code></td>
+          <td><span class="mode-badge img">图片识别</span></td>
+          <td>XLarge (~146MB)</td>
+          <td>imgsz=1280，分块检测，精度最高</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <!-- Architecture -->
+  <section>
+    <h2 class="section-title">系统架构</h2>
+    <p class="section-desc">双模型异步检测 + NMS 去重的分层设计</p>
+    <div class="arch-box"><span class="hl">┌─────────────────────────────────────────────────┐</span>
+<span class="hl">│</span>                  GUI (tkinter)                    <span class="hl">│</span>
+<span class="hl">│</span>         拖拽文件 / 选择模式 / 控制摄像头            <span class="hl">│</span>
+<span class="hl">├─────────────────────────────────────────────────┤</span>
+<span class="hl">│</span>  Camera Mode         │  Image Mode │ Video Mode  <span class="hl">│</span>
+<span class="hl">│</span>  <span class="hl2">┌───────┐</span> <span class="hl2">┌───────┐</span> │             │             <span class="hl">│</span>
+<span class="hl">│</span>  <span class="hl2">│ Fast  │</span> <span class="hl2">│ Slow  │</span> │  Tiling +  │  Async      <span class="hl">│</span>
+<span class="hl">│</span>  <span class="hl2">│Thread │</span> <span class="hl2">│Thread │</span> │  NMS       │  Detection  <span class="hl">│</span>
+<span class="hl">│</span>  <span class="hl2">│(s模型) │</span> <span class="hl2">│(m模型) │</span> │             │             <span class="hl">│</span>
+<span class="hl">│</span>  <span class="hl2">└───────┘</span> <span class="hl2">└───────┘</span> │             │             <span class="hl">│</span>
+<span class="hl">├─────────────────────────────────────────────────┤</span>
+<span class="hl">│</span>              <span class="hl3">YOLO-World Models</span>                    <span class="hl">│</span>
+<span class="hl">│</span>      <span class="hl3">s (fast) / m (balanced) / l / x (best)</span>      <span class="hl">│</span>
+<span class="hl">└─────────────────────────────────────────────────┘</span></div>
+  </section>
+
+  <!-- How it works -->
+  <section>
+    <h2 class="section-title">工作流程</h2>
+    <p class="section-desc">以摄像头模式为例的双线程检测流程</p>
+    <div class="steps">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <h3>采集帧</h3>
+        <p>主线程从摄像头读取 1280x720 画面，写入共享缓冲区。</p>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <h3>双线程推理</h3>
+        <p>快线程 (s 模型, 640px) 每 2 帧检测一次；慢线程 (m 模型, 960px) 每 8 帧检测一次。</p>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <h3>NMS 去重</h3>
+        <p>合并两个线程的检测框，IoU 阈值 0.55 做非极大值抑制，消除重复框。</p>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <h3>渲染输出</h3>
+        <p>绘制检测框 + 标签 + 置信度，显示 FPS 与物体计数，支持截图保存。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick Start -->
+  <section id="quickstart">
+    <h2 class="section-title">快速开始</h2>
+    <p class="section-desc">三步运行起来</p>
+    <div class="code-block"><span class="comment"># 1. 克隆仓库</span>
+<span class="cmd">git</span> clone https://github.com/ICAC-9527/ai-detection-system.git
+<span class="cmd">cd</span> ai-detection-system
+
+<span class="comment"># 2. 安装依赖</span>
+<span class="cmd">pip</span> install -r requirements.txt
+
+<span class="comment"># 3. 下载模型到 models/ 目录</span>
+<span class="comment">#    从 Ultralytics 官方下载 yolov8s/m/l/x-worldv2.pt</span>
+
+<span class="comment"># 4. 运行</span>
+<span class="cmd">python</span> <span class="highlight">main_v3.py</span></div>
+  </section>
+
+  <!-- Project Structure -->
+  <section>
+    <h2 class="section-title">项目结构</h2>
+    <p class="section-desc">简洁清晰的目录组织</p>
+    <div class="structure"><span class="dir">ai-detection-system/</span>
+├── <span class="file">main_v3.py</span>           <span class="desc"># 主程序（GUI + 三种检测模式）</span>
+├── <span class="file">requirements.txt</span>     <span class="desc"># Python 依赖</span>
+├── <span class="file">LICENSE</span>              <span class="desc"># MIT License</span>
+├── <span class="dir">models/</span>              <span class="desc"># 模型文件（需自行下载）</span>
+│   ├── <span class="file">yolov8s-worldv2.pt</span>
+│   ├── <span class="file">yolov8m-worldv2.pt</span>
+│   ├── <span class="file">yolov8l-worldv2.pt</span>
+│   └── <span class="file">yolov8x-worldv2.pt</span>
+├── <span class="dir">images/</span>              <span class="desc"># 测试图片（可选）</span>
+├── <span class="dir">videos/</span>              <span class="desc"># 测试视频（可选）</span>
+└── <span class="dir">results/</span>             <span class="desc"># 检测结果输出</span></div>
+  </section>
+
+  <!-- Tech stack -->
+  <section>
+    <h2 class="section-title">技术栈</h2>
+    <p class="section-desc">项目使用的全部依赖</p>
+    <div class="tech-grid">
+      <span class="tech-tag">Python >= 3.9</span>
+      <span class="tech-tag">PyTorch >= 2.0</span>
+      <span class="tech-tag">Ultralytics YOLO-World</span>
+      <span class="tech-tag">OpenCV</span>
+      <span class="tech-tag">Tkinter</span>
+      <span class="tech-tag">tkinterdnd2</span>
+      <span class="tech-tag">NumPy</span>
+      <span class="tech-tag">CUDA (optional)</span>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>AI Detection System - <a href="https://github.com/ICAC-9527/ai-detection-system" target="_blank">ICAC-9527</a></p>
+    <p style="margin-top: 8px;">Powered by YOLO-World - MIT License</p>
+  </footer>
+</div>
+
+</body>
+</html>
