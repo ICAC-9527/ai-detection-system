@@ -1,0 +1,43 @@
+# Models (large files, download separately)
+models/*.pt
+models/*.pth
+models/*.onnx
+
+# Results
+results/
+
+# Python
+__pycache__/
+*.py[cod]
+*.so
+*.egg-info/
+dist/
+build/
+eggs/
+*.egg
+
+# Virtual environment
+.venv/
+venv/
+env/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Videos & Images (user data)
+videos/*.mp4
+videos/*.avi
+videos/*.mov
+images/*.jpg
+images/*.jpeg
+images/*.png
